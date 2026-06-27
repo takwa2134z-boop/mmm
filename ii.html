@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نور الإيمان</title>
+
+<style>
+body{
+margin:0;
+font-family:system-ui;
+background:#0B1D39;
+color:white;
+}
+
+header{
+padding:15px;
+text-align:center;
+background:rgba(255,255,255,0.05);
+backdrop-filter: blur(10px);
+position:sticky;
+top:0;
+font-weight:bold;
+}
+
+.hero{
+text-align:center;
+padding:20px;
+}
+
+.hero h1{
+color:#D4AF37;
+animation:float 3s infinite;
+}
+
+@keyframes float{
+0%,100%{transform:translateY(0);}
+50%{transform:translateY(-10px);}
+}
+
+.container{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:15px;
+padding:15px;
+}
+
+.card{
+background:#102a4a;
+padding:15px;
+border-radius:15px;
+transition:0.3s;
+}
+
+.card:hover{transform:scale(1.03);}
+
+h3{color:#D4AF37;}
+
+.task{
+display:flex;
+justify-content:space-between;
+padding:8px;
+margin:5px 0;
+background:rgba(255,255,255,0.05);
+border-radius:10px;
+}
+
+button{
+padding:8px;
+background:#D4AF37;
+border:none;
+border-radius:10px;
+font-weight:bold;
+cursor:pointer;
+margin-top:8px;
+}
+
+.bar{
+height:10px;
+background:#1f3a5a;
+border-radius:10px;
+overflow:hidden;
+}
+
+#bar{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#D4AF37,#fff2a6);
+transition:0.5s;
+}
+</style>
+</head>
+
+<body>
+
+<header>🌙 نور الإيمان</header>
+
+<div class="hero">
+<h1>ابدأ يومك بالإيمان</h1>
+<p id="verse"></p>
+</div>
+
+<div class="container">
+
+<!-- 🕌 الصلاة -->
+<div class="card">
+<h3>🕌 الصلاة القادمة</h3>
+<p id="prayer">تحميل...</p>
+</div>
+
+<!-- 📖 أدعية (بدل القرآن) -->
+<div class="card">
+<h3>📖 أدعية</h3>
+<p id="duaa"></p>
+<button onclick="newDuaa()">دعاء جديد</button>
+</div>
+
+<!-- 🤲 أذكار (قسم جديد) -->
+<div class="card">
+<h3>🤲 الأذكار</h3>
+<p id="dhikr"></p>
+<button onclick="newDhikr()">ذكر جديد</button>
+</div>
+
+<!-- 📅 مهام -->
+<div class="card">
+<h3>📅 مهام اليوم</h3>
+
+<div class="task"><span>الفجر</span><input type="checkbox" onchange="update()"></div>
+<div class="task"><span>أذكار</span><input type="checkbox" onchange="update()"></div>
+<div class="task"><span>قرآن</span><input type="checkbox" onchange="update()"></div>
+<div class="task"><span>صدقة</span><input type="checkbox" onchange="update()"></div>
+
+<div class="bar"><div id="bar"></div></div>
+<p id="percent">0%</p>
+<p id="level">المستوى: مبتدئ 🌱</p>
+
+<button onclick="reset()">إعادة تعيين</button>
+</div>
+
+<!-- 🧭 القبلة -->
+<div class="card">
+<h3>🧭 القبلة</h3>
+<p id="qibla">جاري تحديد القبلة...</p>
+</div>
+
+</div>
+
+<script>
+
+// 🌙 نصوص بسيطة
+const verses = [
+"فإن مع العسر يسرا",
+"ولا تيأسوا من روح الله",
+"إن الله مع الصابرين",
+"واذكر ربك إذا نسيت"
+];
+
+document.getElementById("verse").innerText =
+verses[Math.floor(Math.random()*verses.length)];
+
+// 🤲 أذكار
+const adhkar = [
+"سبحان الله",
+"الحمد لله",
+"لا إله إلا الله",
+"الله أكبر",
+"أستغفر الله"
+];
+
+function newDhikr(){
+document.getElementById("dhikr").innerText =
+adhkar[Math.floor(Math.random()*adhkar.length)];
+}
+newDhikr();
+
+// 📖 أدعية
+const ad3iya = [
+"اللهم اغفر لي ولوالدي",
+"اللهم ارزقنا حسن الخاتمة",
+"اللهم اهدنا واهد بنا",
+"اللهم اجعل القرآن ربيع قلوبنا",
+"اللهم ارزقنا الجنة"
+];
+
+function newDuaa(){
+document.getElementById("duaa").innerText =
+ad3iya[Math.floor(Math.random()*ad3iya.length)];
+}
+newDuaa();
+
+// 🕌 الصلاة
+fetch("https://api.aladhan.com/v1/timingsByCity?city=Tripoli&country=Libya&method=2")
+.then(r=>r.json())
+.then(d=>{
+document.getElementById("prayer").innerText =
+"الفجر: " + d.data.timings.Fajr;
+});
+
+// 📊 المهام
+function update(){
+let boxes=document.querySelectorAll("input[type='checkbox']");
+let done=0;
+
+boxes.forEach(b=>{if(b.checked)done++;});
+
+let percent=Math.round((done/boxes.length)*100);
+
+document.getElementById("bar").style.width=percent+"%";
+document.getElementById("percent").innerText=percent+"% مكتمل";
+
+let level="مبتدئ 🌱";
+if(percent>50) level="ملتزم 🌿";
+if(percent==100) level="ممتاز 🔥";
+
+document.getElementById("level").innerText="المستوى: "+level;
+
+localStorage.setItem("tasks",
+JSON.stringify([...boxes].map(b=>b.checked))
+);
+}
+
+// تحميل
+window.onload=function(){
+let saved=JSON.parse(localStorage.getItem("tasks")||"[]");
+let boxes=document.querySelectorAll("input");
+
+boxes.forEach((b,i)=>b.checked=saved[i]||false);
+update();
+};
+
+// إعادة تعيين
+function reset(){
+localStorage.removeItem("tasks");
+location.reload();
+}
+
+// 🧭 القبلة (تصحيح حقيقي)
+function toRad(x){ return x*Math.PI/180; }
+function toDeg(x){ return x*180/Math.PI; }
+
+navigator.geolocation.getCurrentPosition((pos)=>{
+
+let lat = pos.coords.latitude;
+let lng = pos.coords.longitude;
+
+// مكة
+let kaabaLat = 21.4225;
+let kaabaLng = 39.8262;
+
+let dLng = toRad(kaabaLng - lng);
+
+let y = Math.sin(dLng);
+let x = Math.cos(toRad(lat)) * Math.tan(toRad(kaabaLat))
+      - Math.sin(toRad(lat)) * Math.cos(dLng);
+
+let angle = Math.atan2(y,x);
+angle = toDeg(angle);
+angle = (angle + 360) % 360;
+
+document.getElementById("qibla").innerText =
+"🧭 اتجاه القبلة: " + Math.round(angle) + "°";
+
+}, ()=>{
+document.getElementById("qibla").innerText =
+"❌ اسمح بالموقع باش تخدم القبلة";
+});
+
+</script>
+
+</body>
+</html>
